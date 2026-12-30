@@ -2,8 +2,8 @@
 
 Interactive map of the history of wars: where troops went, to help or to fight, and political pressure without war.
 
-- Français : https://godicked.github.io/gueguere/
-- English: https://godicked.github.io/gueguere/en.html
+- Français : https://godicked.github.io/gueguerre/
+- English: https://godicked.github.io/gueguerre/en.html
 
 ## Data sources
 - Wikidata (CC0): wars, dates, places, participants, French names
