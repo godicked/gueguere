@@ -345,7 +345,7 @@ a{color:#1f6f8b}
     <svg id="map"></svg>
     <div id="tip" class="card"></div><div id="apop" class="card"></div>
     <svg id="compass" viewBox="0 0 100 110" aria-hidden="true"></svg>
-    <div id="zoombtns"><button class="rb" id="zin" aria-label="Zoom in">+</button><button class="rb" id="zout" aria-label="Zoom out">−</button><button class="rb" id="zreset" aria-label="Reset view" style="font-size:15px">⟲</button><button class="rb" id="mtog" aria-label="Hide markers" aria-pressed="true" title="Show / hide war markers" style="font-size:16px">◉</button><button class="rb" id="btog" aria-label="Historical borders" aria-pressed="true" title="Show the borders of the time (historical-basemaps)" style="font-size:15px">⛶</button><button class="rb" id="ptog" aria-label="Globe view" aria-pressed="false" title="Switch between the flat map and a 3D globe" style="font-size:17px">🌐</button></div>
+    <div id="zoombtns"><button class="rb" id="zin" aria-label="Zoom in">+</button><button class="rb" id="zout" aria-label="Zoom out">−</button><button class="rb" id="zreset" aria-label="Reset view" style="font-size:15px">⟲</button><button class="rb" id="mtog" aria-label="Hide markers" aria-pressed="true" title="Show / hide war markers" style="font-size:16px">◉</button><button class="rb" id="btog" aria-label="Historical borders" aria-pressed="false" title="Show the borders of the time (historical-basemaps)" style="font-size:15px">⛶</button><button class="rb" id="ptog" aria-label="Globe view" aria-pressed="false" title="Switch between the flat map and a 3D globe" style="font-size:17px">🌐</button></div>
     <div id="legend" class="card"></div><button id="legx" class="rb" aria-label="Hide legend" title="Hide legend">×</button><button id="legshow" class="chip" title="Show legend">ⓘ Legend</button><div id="bbadge"></div>
   </div>
   <aside id="panel"></aside>
@@ -374,7 +374,7 @@ const DSTRAW={"k":["coup","covert","election","proxy","imposed","repression","mi
 "use strict";
 const TYPES={inter:{label:"Between states",c:"var(--inter)"},civil:{label:"Civil / internal",c:"var(--civil)"},colonial:{label:"Colonial / imperial",c:"var(--colonial)"},nonstate:{label:"Non-state",c:"var(--nonstate)"},other:{label:"Unclassified",c:"var(--other)"}};
 const NOW=META.now;
-const state={t:1930,h:16,press:"covert",borders:true,win:[1914,1946],types:new Set(Object.keys(TYPES)),minD:0,q:"",country:null,war:null,playing:false,speed:1};
+const state={t:1930,h:16,press:"covert",borders:false,win:[1914,1946],types:new Set(Object.keys(TYPES)),minD:0,q:"",country:null,war:null,playing:false,speed:1};
 const fmtN=n=>n==null?"unknown":n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n);
 const fmtFull=n=>n==null?"unknown":n.toLocaleString("en-US");
 const yr=y=>{const f=Math.floor(y);return f<0?(-f)+" BC":String(f)};
@@ -1109,7 +1109,7 @@ function savePrefs(){clearTimeout(_psT);_psT=setTimeout(()=>{try{localStorage.se
   if(Number.isFinite(PREF.rot)){ROT=((PREF.rot%360)+540)%360-180}proj.rotate(rotV());
   if(Array.isArray(PREF.win)&&PREF.win.length===2&&PREF.win.every(Number.isFinite)&&PREF.win[1]>PREF.win[0])state.win=PREF.win;
   state.t=(state.win[0]+state.win[1])/2;state.h=(state.win[1]-state.win[0])/2;
-  if(PREF.marks===false)document.getElementById("mtog").click();
+  if(PREF.marks!==true)document.getElementById("mtog").click();   // markers off by default
   if(PREF.legend===false)mapEl.classList.add("nolegend");
   if(["off","covert","all"].includes(PREF.press))state.press=PREF.press;
   if(typeof PREF.borders==="boolean"){state.borders=PREF.borders;document.getElementById("btog").setAttribute("aria-pressed",String(PREF.borders))}
