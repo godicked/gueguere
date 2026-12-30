@@ -9,6 +9,8 @@ Interactive map of the history of wars: where troops went, to help or to fight, 
 - Wikidata (CC0): wars, dates, places, participants, French names
 - Correlates of War: Inter-, Intra-, Extra- and Non-State War data v4; Militarized Interstate Disputes 5.0
 - UCDP/PRIO Armed Conflict Dataset and UCDP Battle-Related Deaths (CC BY 4.0)
+- Peter Brecke, Conflict Catalog 1400–2000 and pre-1400 European conflicts (https://brecke.inta.gatech.edu/research/conflict; Brecke 1999, "Violent Conflicts 1400 A.D. to the Present in Different Regions of the World", Peace Science Society)
+- QLever Wikidata mirror (University of Freiburg) for bulk Wikidata queries
 - Powell & Thyne, Global Instances of Coups (via datahub.io/core/coups)
 - Historical borders: aourednik/historical-basemaps (GPL-3.0)
 - Country shapes: Natural Earth (public domain)
