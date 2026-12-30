@@ -1,4 +1,4 @@
-# Gueguere
+# Gueguerre
 
 Interactive map of the history of wars: where troops went, to help or to fight, and political pressure without war.
 
