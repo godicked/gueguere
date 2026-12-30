@@ -299,6 +299,10 @@ a{color:#1f6f8b}
 #dstats button:hover{transform:translateY(-2px)}
 #dstats button[aria-pressed="false"]{opacity:.55}
 #dstats button[aria-pressed="true"]{outline:3px solid #2b3443;outline-offset:1px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 4px}.prow .plab{font-size:12px;font-weight:600;cursor:help}.prow .seg{margin:0}
+.lctl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.lctl input{flex:1 1 100%;min-width:0;padding:6px 9px;border:2px solid #2b3443;border-radius:10px;font:inherit;font-size:13px;background:#fffdf6}
+.lctl select{flex:1 1 0;min-width:0;padding:4px 6px;border:2px solid #2b3443;border-radius:10px;font:inherit;font-size:12px;background:#fffdf6}
+.rl.vs{background:#4fb3a0;color:#fff}
 /* ---- glitch / spacing fixes */
 #apop[data-r=press]{--rc:#7b4fc9}
 #apop h4{margin-right:22px}
@@ -904,14 +908,18 @@ function openCountry(c){
     <div class="kv"><b>Guerres</b><span>${list.length} <span class="small">· ${fmtN(tot)} morts connus (tous camps)</span></span></div>
     <div class="seg" id="dirseg"><button data-d="out" aria-pressed="${state.cdir==="out"}">↗ Ses troupes à l'étranger</button><button data-d="in" aria-pressed="${state.cdir==="in"}">↙ Troupes étrangères sur son sol</button></div>
     <div class="stat3" id="dstats"></div>
+    <div class="prow"><span class="plab" title="Coups d'État, opérations secrètes et ingérences électorales : liste vérifiée à la main de cas documentés (« contesté » si discuté). Menaces, démonstrations et usages limités de la force : Correlates of War, différends militarisés, 1816–2014.">Pression sans guerre <span class="small">(flèches violettes) ⓘ</span></span>
+      <div class="seg" id="pseg"><button data-p="off">Non</button><button data-p="covert">Coups d'État et opérations secrètes</button><button data-p="all">+ menaces et force</button></div></div>
     <div class="clegend" style="margin-top:8px"><span><span class="sw" style="background:#ffd23f"></span>${esc(cname(c))}</span><span><span class="sw" style="background:#8fd19e"></span>venues aider</span><span><span class="sw" style="background:#f08467"></span>venues combattre / contrôler</span><span><span class="sw" style="background:repeating-linear-gradient(45deg,#f08467 0 3px,#8fd19e 3px 6px)"></span>les deux, à des époques différentes</span><span><span class="sw" style="background:#cdb8f0"></span>pression sans guerre (flèches violettes)</span><span class="small">flèche pointillée = lieu estimé</span></div>
     <div class="wintog" id="wintog" role="switch" aria-checked="false" tabindex="0"><span class="sl"></span><span>Filtrer selon la fenêtre temporelle <span class="small" id="wintxt">(désactivé : toutes époques)</span></span></div>
     <button class="chip" style="font-size:11px;padding:2px 8px;margin-bottom:6px" onclick="document.getElementById('mtog').click();this.textContent=document.getElementById('map').classList.contains('nomarks')?'◉ Afficher les marqueurs':'◉ Masquer les marqueurs'">◉ ${document.getElementById("map").classList.contains("nomarks")?"Afficher":"Masquer"} les marqueurs</button>
     <div class="small">« Aider » = combattre aux côtés du gouvernement ou du peuple de ce territoire ; « combattre / contrôler » = contre eux, ou comme puissance coloniale. Données annuelles depuis 1946 (UCDP) ; 1816–1945 d'après Correlates of War ; avant, surtout estimé.</div>
-    <h3 id="dhead"></h3><ul class="dl" id="dlist"></ul>
-    <h3>Pression sans guerre <span class="small">(flèches violettes)</span></h3>
-    <div class="seg" id="pseg"><button data-p="off">Non</button><button data-p="covert">Coups d'État et opérations secrètes</button><button data-p="all">+ menaces et force</button></div>
-    <div class="small" style="margin:4px 0">Coups d'État, opérations secrètes et ingérences électorales : liste vérifiée à la main de cas documentés (« contesté » si discuté). Menaces, démonstrations et usages limités de la force : Correlates of War, Militarized Disputes, 1816–2014.</div>
+    <h3 id="dhead"></h3>
+    <div class="lctl"><input id="lq" type="search" placeholder="Filtrer par guerre ou pays…" autocomplete="off">
+      <select id="lgrp" aria-label="Regroupement"><option value="country">Grouper par lieu</option><option value="enemy">Grouper par ennemi</option><option value="none">Sans regroupement</option></select>
+      <select id="lsort" aria-label="Ordre"></select></div>
+    <ul class="dl" id="dlist"></ul>
+    <h3 id="phead">Pression sans guerre <span class="small">(flèches violettes)</span></h3>
     <div id="coupline" class="small"></div>
     <ul class="dl" id="plist"></ul>
   `,"country");
@@ -921,23 +929,53 @@ function openCountry(c){
     document.getElementById("dstats").innerHTML=`<button type="button" data-rf="all" aria-pressed="${rf==="all"}"><b>${m.size}</b><span>${dir==="out"?"territoires où ses troupes sont allées":"pays ayant envoyé des troupes"}</span></button><button type="button" data-rf="help" aria-pressed="${rf==="help"}"><b>${count(m,"help")}</b><span>pour aider</span></button><button type="button" data-rf="fight" aria-pressed="${rf==="fight"}"><b>${count(m,"fight")}</b><span>pour combattre / contrôler</span></button>`;
     if(rf!=="all")arr.splice(0,arr.length,...arr.filter(d=>d.r===rf));
     document.getElementById("dhead").textContent=dir==="out"?`Où sont allées les troupes : ${cname(c)}`:`Troupes étrangères : ${cname(c)}`;
-    const byT=d3.groups(arr,d=>dir==="out"?d.t:d.c).map(([k,v])=>({k,v:v.sort((x,y)=>x.y0-y.y0),first:d3.min(v,d=>d.y0)})).sort((x,y)=>x.first-y.first);
+    const key=d=>dir==="out"?d.t:d.c, q=normq(document.getElementById("lq").value||"");
+    const grp=state.lgrp||"country", srt=state.lsort||(grp==="country"?"date":"old");
+    const ls=document.getElementById("lsort"), opts=grp==="country"?[["date","Premier déploiement"],["az","Pays A–Z"],["n","Le plus de guerres"]]:[["old","Plus anciennes d'abord"],["new","Plus récentes d'abord"],["az","Nom de guerre A–Z"]];
+    if(grp==="enemy")opts.splice(0,3,["date","Première guerre"],["az","Pays A–Z"],["n","Le plus de guerres"]);
+    ls.innerHTML=opts.map(([v,l])=>`<option value="${v}"${v===srt?" selected":""}>${l}</option>`).join("");
+    if(q)arr.splice(0,arr.length,...arr.filter(d=>normq(d.w.name).includes(q)||normq(cname(key(d))).includes(q)));
+    const coll=new Intl.Collator(document.documentElement.lang||"en");
+    if(grp==="enemy"){   // every war where the country was on one side and the enemy on the other, wherever it was fought
+      const E=new Map();
+      for(const w of list){if(!w.op||!passes(w)||(only&&!(w.start<b&&w.end>a)))continue;const k=w.op.findIndex(s=>s.includes(c));if(k<0)continue;
+        for(const e of w.op[1-k]){if(e===c)continue;if(q&&!(normq(w.name).includes(q)||normq(cname(e)).includes(q)))continue;if(!E.has(e))E.set(e,[]);E.get(e).push(w)}}
+      const G=[...E].map(([k,v])=>({k,v:v.sort((x,y)=>x.start-y.start)})).sort(srt==="az"?(x,y)=>coll.compare(cname(x.k),cname(y.k)):srt==="n"?(x,y)=>y.v.length-x.v.length||x.v[0].start-y.v[0].start:(x,y)=>x.v[0].start-y.v[0].start);
+      document.getElementById("dhead").textContent=`Ennemis : ${cname(c)}`;
+      document.getElementById("dlist").innerHTML=G.length?G.map(({k,v})=>`<li><div class="terr" data-c="${k}">${esc(cname(k))} <span class="small">· ${v.length}</span></div><div class="wars">${
+        v.map(w=>`<div data-w="${w.i}"><span class="rl vs">contre</span>${yr(w.start)}${Math.floor(w.end-0.01)>Math.floor(w.start)?"–"+(w.end>=NOW-.5?"now":yr(w.end-0.01)):""} · ${esc(w.name)}</div>`).join("")}</div></li>`).join("")
+        :`<li class="empty">Aucun ennemi enregistré${only?" dans cette fenêtre":""}${q?" correspondant au filtre":""}.</li>`;
+      return}
+    if(grp==="none"){
+      const rows=d3.groups(arr,d=>d.w).map(([w,ds])=>({w,ds,y0:d3.min(ds,d=>d.y0),y1:d3.max(ds,d=>d.y1)}));
+      rows.sort(srt==="new"?(a,b)=>b.y0-a.y0:srt==="az"?(a,b)=>coll.compare(a.w.name,b.w.name):(a,b)=>a.y0-b.y0);
+      document.getElementById("dlist").innerHTML=rows.length?`<li><div class="wars">${rows.map(({w,ds,y0,y1})=>{const rs=[...new Set(ds.map(d=>d.r))],ks=[...new Set(ds.map(key))];
+        return `<div data-w="${w.i}">${rs.map(r=>`<span class="rl ${r}">${r==="help"?"aide":"combat"}</span>`).join("")}${yr(y0)}${Math.floor(y1-0.01)>Math.floor(y0)?"–"+(y1>=NOW-.5?"auj.":yr(y1-0.01)):""} · ${esc(w.name)} <span class="small">— ${esc(ks.slice(0,4).map(cname).join(", "))}${ks.length>4?" +"+(ks.length-4):""}</span></div>`}).join("")}</div></li>`
+        :`<li class="empty">Aucun déploiement enregistré${only?" dans cette fenêtre":""}${q?" correspondant au filtre":""}.</li>`;
+      return}
+    const byT=d3.groups(arr,key).map(([k,v])=>({k,v:v.sort((x,y)=>x.y0-y.y0),first:d3.min(v,d=>d.y0),n:new Set(v.map(d=>d.w)).size}))
+      .sort(srt==="az"?(x,y)=>coll.compare(cname(x.k),cname(y.k)):srt==="n"?(x,y)=>y.n-x.n||x.first-y.first:(x,y)=>x.first-y.first);
     document.getElementById("dlist").innerHTML=byT.length?byT.map(({k,v})=>{
       const rows=d3.groups(v,d=>d.w).map(([w,ds])=>{const y0=d3.min(ds,d=>d.y0),y1=d3.max(ds,d=>d.y1),rs=[...new Set(ds.map(d=>d.r))];
         return `<div data-w="${w.i}">${rs.map(r=>`<span class="rl ${r}">${r==="help"?"aide":"combat"}</span>`).join("")}${yr(y0)}${Math.floor(y1-0.01)>Math.floor(y0)?"–"+(y1>=NOW-.5?"auj.":yr(y1-0.01)):""} · ${esc(w.name)}${ds.every(d=>d.a)?' <span class="small">(est.)</span>':""}</div>`}).join("");
-      return `<li><div class="terr" data-c="${k}">${esc(cname(k))}</div><div class="wars">${rows}</div></li>`}).join(""):`<li class="empty">Aucun déploiement enregistré${only?" dans cette fenêtre":""}.</li>`};
+      return `<li><div class="terr" data-c="${k}">${esc(cname(k))}</div><div class="wars">${rows}</div></li>`}).join(""):`<li class="empty">Aucun déploiement enregistré${only?" dans cette fenêtre":""}${q?" correspondant au filtre":""}.</li>`};
   const fillPress=()=>{const dir=state.cdir,[a,b]=state.win,only=state.cwin;
     document.querySelectorAll("#pseg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.p===state.press)));
     const cp=(pressTo.get(c)||[]).filter(e=>e.k==="coup_attempt"&&(!only||(e.y0<b&&e.y1>a)));
     document.getElementById("coupline").textContent=dir==="in"&&cp.length?`Tentatives de coup d'État (${cname(c)}) depuis 1950 : ${cp.length} (${cp.filter(e=>e.o==="successful").length} réussies) — Powell & Thyne`:"";
     const ps=state.press==="off"?[]:((dir==="in"?pressTo.get(c):pressFrom.get(c))||[]).filter(e=>pressOK(e)&&(!only||(e.y0<b&&e.y1>a)));
     const by=d3.groups(ps,e=>dir==="in"?e.a:e.t).map(([k,v])=>({k,v:v.sort((x,y)=>x.y0-y.y0)})).sort((x,y)=>x.v[0].y0-y.v[0].y0);
+    document.getElementById("phead").style.display=state.press==="off"?"none":"";
     document.getElementById("plist").innerHTML=state.press==="off"?"":by.length?by.map(({k,v})=>`<li><div class="terr" data-c="${k}">${esc(cname(k))}</div><div class="wars">${
       v.map(e=>`<div style="cursor:default"><span class="rl press">${esc(KL[e.k].replace(/ limité de la force/," de la force"))}</span>${yr(e.y0)}${Math.floor(e.y1-0.01)>Math.floor(e.y0)?"–"+yr(e.y1-0.01):""} · ${esc(e.note)}${e.ct?' <span class="small">(contesté)</span>':""}</div>`).join("")}</div></li>`).join(""):`<li class="empty">Aucun cas enregistré${only?" dans cette fenêtre":""}.</li>`};
   const fl0=fillList;const fillAll=()=>{fl0();fillPress()};
   state.fillList=fillAll;fillAll();
   document.getElementById("dstats").addEventListener("click",e=>{const b=e.target.closest("button[data-rf]");if(!b)return;
     state.rf=(b.dataset.rf===state.rf)?"all":b.dataset.rf;fillAll();render();savePrefs()});
+  document.getElementById("lq").addEventListener("input",()=>fl0());
+  document.getElementById("lgrp").value=state.lgrp||"country";
+  document.getElementById("lgrp").addEventListener("change",e=>{state.lgrp=e.target.value;state.lsort=null;fl0();savePrefs()});
+  document.getElementById("lsort").addEventListener("change",e=>{state.lsort=e.target.value;fl0();savePrefs()});
   document.getElementById("pseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.press=b.dataset.p;fillPress();render();savePrefs()});
   document.getElementById("plist").addEventListener("click",e=>{const tr=e.target.closest(".terr");if(tr)openCountry(tr.dataset.c)});
   document.getElementById("dirseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cdir=b.dataset.d;
@@ -1058,7 +1096,7 @@ let PREF={};try{PREF=JSON.parse(localStorage.getItem(PKEY)||"{}")||{}}catch(e){}
 let _psT=null;
 function savePrefs(){clearTimeout(_psT);_psT=setTimeout(()=>{try{localStorage.setItem(PKEY,JSON.stringify({
   marks:document.getElementById("mtog").getAttribute("aria-pressed")!=="false",legend:!mapEl.classList.contains("nolegend"),press:state.press,borders:state.borders,
-  types:[...state.types],minD:state.minD,speed:state.speed,cdir:state.cdir||"out",rf:state.rf||"all",rot:Math.round(ROT*10)/10,globe:GLOBE,phi:Math.round(PHI*10)/10,win:state.win.map(v=>Math.round(v*100)/100)}))}catch(e){}},300)}
+  types:[...state.types],minD:state.minD,speed:state.speed,cdir:state.cdir||"out",rf:state.rf||"all",lgrp:state.lgrp||"country",lsort:state.lsort||null,rot:Math.round(ROT*10)/10,globe:GLOBE,phi:Math.round(PHI*10)/10,win:state.win.map(v=>Math.round(v*100)/100)}))}catch(e){}},300)}
 (()=>{
   if(Array.isArray(PREF.types)){state.types=new Set(PREF.types.filter(k=>k in TYPES));
     [...tc.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(state.types.has(Object.keys(TYPES)[i]))))}
@@ -1066,6 +1104,8 @@ function savePrefs(){clearTimeout(_psT);_psT=setTimeout(()=>{try{localStorage.se
   if(SPEEDS.includes(PREF.speed)){state.speed=PREF.speed;speedBtn.textContent=(state.speed===.5?"½":state.speed)+"×"}
   if(PREF.cdir==="in"||PREF.cdir==="out")state.cdir=PREF.cdir;
   if(["all","help","fight"].includes(PREF.rf))state.rf=PREF.rf;
+  if(["country","enemy","none"].includes(PREF.lgrp))state.lgrp=PREF.lgrp;
+  if(["date","az","n","old","new"].includes(PREF.lsort))state.lsort=PREF.lsort;
   if(PREF.globe===true){GLOBE=true;makeProj();if(Number.isFinite(PREF.phi))PHI=Math.max(-90,Math.min(90,PREF.phi))}
   if(Number.isFinite(PREF.rot)){ROT=((PREF.rot%360)+540)%360-180}proj.rotate(rotV());
   if(Array.isArray(PREF.win)&&PREF.win.length===2&&PREF.win.every(Number.isFinite)&&PREF.win[1]>PREF.win[0])state.win=PREF.win;
